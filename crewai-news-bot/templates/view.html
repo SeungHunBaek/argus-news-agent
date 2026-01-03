@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}리포트 보기 - CrewAI 뉴스 요약 봇{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-header {
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+
+    .report-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #666;
+        font-size: 0.9em;
+        margin-bottom: 15px;
+    }
+
+    .report-filename {
+        font-family: 'Courier New', monospace;
+        background: #f8f9fa;
+        padding: 5px 10px;
+        border-radius: 5px;
+    }
+
+    .report-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-small {
+        padding: 8px 15px;
+        background: #667eea;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9em;
+        transition: background 0.3s;
+    }
+
+    .btn-small:hover {
+        background: #5568d3;
+    }
+
+    .report-content {
+        line-height: 1.8;
+        color: #333;
+    }
+
+    .report-content h1 {
+        color: #667eea;
+        font-size: 2em;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 10px;
+    }
+
+    .report-content h2 {
+        color: #764ba2;
+        font-size: 1.5em;
+        margin-top: 30px;
+        margin-bottom: 15px;
+    }
+
+    .report-content h3 {
+        color: #667eea;
+        font-size: 1.2em;
+        margin-top: 20px;
+        margin-bottom: 10px;
+    }
+
+    .report-content p {
+        margin-bottom: 15px;
+    }
+
+    .report-content a {
+        color: #667eea;
+        text-decoration: none;
+        border-bottom: 1px solid #667eea;
+    }
+
+    .report-content a:hover {
+        color: #5568d3;
+        border-bottom-color: #5568d3;
+    }
+
+    .report-content hr {
+        border: none;
+        border-top: 1px solid #e9ecef;
+        margin: 30px 0;
+    }
+
+    .report-content ul,
+    .report-content ol {
+        margin-left: 25px;
+        margin-bottom: 15px;
+    }
+
+    .report-content li {
+        margin-bottom: 8px;
+    }
+
+    .report-content code {
+        background: #f8f9fa;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9em;
+    }
+
+    .report-content pre {
+        background: #2d3748;
+        color: #e2e8f0;
+        padding: 15px;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin-bottom: 15px;
+    }
+
+    .report-content pre code {
+        background: transparent;
+        padding: 0;
+        color: inherit;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #667eea;
+        text-decoration: none;
+        font-size: 0.9em;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .report-meta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .report-actions {
+            width: 100%;
+        }
+
+        .btn-small {
+            flex: 1;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="/history" class="back-link">← 히스토리로 돌아가기</a>
+
+<div class="report-header">
+    <div class="report-meta">
+        <div>
+            <div style="color: #999; font-size: 0.85em;">생성일시</div>
+            <div style="font-weight: bold; color: #333; margin-top: 3px;">{{ date }}</div>
+        </div>
+        <div class="report-actions">
+            <button class="btn-small" onclick="window.print()">인쇄</button>
+            <button class="btn-small" onclick="copyToClipboard()">복사</button>
+            <a href="/" class="btn-small">새로 작성</a>
+        </div>
+    </div>
+    <div class="report-filename">{{ filename }}</div>
+</div>
+
+<div class="report-content" id="reportContent">
+    {{ html_content|safe }}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyToClipboard() {
+    const content = document.getElementById('reportContent').innerText;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(content).then(() => {
+            alert('클립보드에 복사되었습니다!');
+        }).catch(err => {
+            console.error('복사 실패:', err);
+            fallbackCopy(content);
+        });
+    } else {
+        fallbackCopy(content);
+    }
+}
+
+function fallbackCopy(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    try {
+        document.execCommand('copy');
+        alert('클립보드에 복사되었습니다!');
+    } catch (err) {
+        alert('복사에 실패했습니다.');
+    }
+
+    document.body.removeChild(textarea);
+}
+</script>
+{% endblock %}
